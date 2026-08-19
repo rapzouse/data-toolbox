@@ -1,0 +1,16 @@
+# Streamlit configuration for Data Toolbox.
+#
+# No [theme] section on purpose: Streamlit automatically follows the
+# visitor's browser/OS light or dark preference when no theme is set,
+# which keeps text and charts readable in both modes.
+
+[client]
+# Hides the "Deploy" button and template menu items for a cleaner,
+# more professional interface in front of non-technical users.
+toolbarMode = "minimal"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false

@@ -1,8 +1,8 @@
-customer_id;name;city;signup_date;total_spent
-1;Alice Dupont;Paris;2024-01-15;120.5
-2;Bruno Martin;Lyon;2024-02-03;89.9
-3;Chloe Bernard;Marseille;2024-02-20;
+Customer ID;Name;City;Signup Date;Total Spent
+1;  Alice Dupont ;Paris;2024-01-15;120.5
+2;BRUNO MARTIN; Lyon;2024-02-03;89.9
+3;chloe bernard;Marseille  ;2024-02-20;
 4;David Petit;;2024-03-01;45.0
-5;Emma Roux;Nice;2024-03-18;310.25
-6;;Lille;2024-04-02;76.1
-1;Alice Dupont;Paris;2024-01-15;120.5
+5; emma roux;NICE;2024-03-18;310.25
+6;;lille;2024-04-02;76.1
+1;  Alice Dupont ;Paris;2024-01-15;120.5

@@ -33,8 +33,30 @@ orders = pd.DataFrame(
     }
 )
 
+# Downloadable example dataset (sample_data.csv) - deliberately messy so it
+# visibly demonstrates the cleaning tools: leading/trailing whitespace,
+# inconsistent capitalization, human-readable column names with spaces,
+# a duplicate row, and missing values.
+example_csv_customers = pd.DataFrame(
+    {
+        "Customer ID": [1, 2, 3, 4, 5, 6, 1],
+        "Name": ["  Alice Dupont ", "BRUNO MARTIN", "chloe bernard", "David Petit", " emma roux", None, "  Alice Dupont "],
+        "City": ["Paris", " Lyon", "Marseille  ", None, "NICE", "lille", "Paris"],
+        "Signup Date": [
+            "2024-01-15",
+            "2024-02-03",
+            "2024-02-20",
+            "2024-03-01",
+            "2024-03-18",
+            "2024-04-02",
+            "2024-01-15",
+        ],
+        "Total Spent": [120.50, 89.90, None, 45.00, 310.25, 76.10, 120.50],
+    }
+)
+
 # CSV: semicolon separator + latin-1 encoding, to exercise the auto-detection logic.
-customers.to_csv("sample_data/sample_data.csv", sep=";", encoding="latin-1", index=False)
+example_csv_customers.to_csv("sample_data/sample_data.csv", sep=";", encoding="latin-1", index=False)
 
 # Excel: two sheets, to exercise the sheet selector.
 with pd.ExcelWriter("sample_data/sample_data.xlsx", engine="openpyxl") as writer:

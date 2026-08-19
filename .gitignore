@@ -1,4 +1,9 @@
 .venv/
 __pycache__/
 *.pyc
-.streamlit/
+.pytest_cache/
+
+# Ignore all local Streamlit runtime files (may include secrets.toml)
+# except the committed app configuration.
+.streamlit/*
+!.streamlit/config.toml

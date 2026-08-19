@@ -1,0 +1,23 @@
+# Render Blueprint for Data Toolbox.
+#
+# This file describes how to deploy the app on Render — it does NOT deploy
+# anything by itself. To deploy: push this repo to your own GitHub account,
+# then in the Render dashboard choose "New +" -> "Blueprint" and point it at
+# your repo, or create a Web Service manually using the same settings below.
+#
+# DATA_TOOLBOX_HOSTED_DEMO=true switches the in-app privacy notice from
+# "runs on your computer" to a public-demo warning. Set it to "false" (or
+# remove it) for a private/internal deployment where you control access.
+
+services:
+  - type: web
+    name: data-toolbox
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port=$PORT --server.address=0.0.0.0 --server.headless=true
+    envVars:
+      - key: DATA_TOOLBOX_HOSTED_DEMO
+        value: "true"
+      - key: PYTHON_VERSION
+        value: "3.11.9"

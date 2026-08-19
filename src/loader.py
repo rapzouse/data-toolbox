@@ -41,7 +41,7 @@ def detect_file_type(filename: str) -> str:
     if lower.endswith(EXCEL_EXTENSIONS):
         return "excel"
     raise FileLoadError(
-        f"Unsupported file type for '{filename}'. "
+        f"'{filename}' isn't a file type Data Toolbox can read. "
         "Please upload a .csv or .xlsx file."
     )
 
@@ -51,11 +51,12 @@ def list_excel_sheets(file_bytes: bytes) -> list[str]:
         excel_file = pd.ExcelFile(io.BytesIO(file_bytes))
     except Exception as exc:
         raise FileLoadError(
-            "This Excel file appears to be corrupted or unreadable."
+            "This Excel file couldn't be opened. It may be corrupted, "
+            "password-protected, or not a valid .xlsx/.xls file."
         ) from exc
 
     if not excel_file.sheet_names:
-        raise FileLoadError("This Excel file does not contain any sheets.")
+        raise FileLoadError("This Excel file doesn't contain any sheets to read.")
 
     return excel_file.sheet_names
 
@@ -65,14 +66,15 @@ def load_excel(file_bytes: bytes, sheet_name: str) -> LoadResult:
         df = pd.read_excel(io.BytesIO(file_bytes), sheet_name=sheet_name, engine="openpyxl")
     except Exception as exc:
         raise FileLoadError(
-            f"Could not read sheet '{sheet_name}'. The file may be corrupted."
+            f"Couldn't read the '{sheet_name}' sheet. The file may be corrupted "
+            "or in an unsupported format."
         ) from exc
 
     if df.shape[1] == 0:
-        raise FileLoadError(f"Sheet '{sheet_name}' does not contain any columns.")
+        raise FileLoadError(f"The '{sheet_name}' sheet doesn't contain any columns.")
 
     if df.empty and df.shape[1] == 0:
-        raise FileLoadError(f"Sheet '{sheet_name}' is empty.")
+        raise FileLoadError(f"The '{sheet_name}' sheet is empty — there's no data to load.")
 
     return LoadResult(
         dataframe=df,
@@ -84,9 +86,8 @@ def load_excel(file_bytes: bytes, sheet_name: str) -> LoadResult:
 
 def load_csv(file_bytes: bytes) -> LoadResult:
     if len(file_bytes) == 0:
-        raise FileLoadError("This file is empty.")
+        raise FileLoadError("This file is empty — there's nothing to load.")
 
-    last_error: Exception | None = None
     best: tuple[pd.DataFrame, str, str] | None = None
 
     for encoding in CANDIDATE_ENCODINGS:
@@ -98,8 +99,7 @@ def load_csv(file_bytes: bytes) -> LoadResult:
                     encoding=encoding,
                     engine="python",
                 )
-            except Exception as exc:  # noqa: BLE001 - trying multiple combos on purpose
-                last_error = exc
+            except Exception:  # noqa: BLE001 - trying multiple combos on purpose
                 continue
 
             if df.shape[1] == 0:
@@ -128,9 +128,10 @@ def load_csv(file_bytes: bytes) -> LoadResult:
         )
 
     raise FileLoadError(
-        "Could not parse this CSV file. It may be empty, corrupted, "
-        "or use an unsupported separator/encoding."
-        + (f" Last error: {last_error}" if last_error else "")
+        "Data Toolbox couldn't figure out how to read this CSV file. It may be "
+        "empty, corrupted, or use a separator/encoding it doesn't recognize. "
+        "Try re-saving it as a UTF-8 CSV with commas, semicolons, tabs, or pipes "
+        "as the separator."
     )
 
 
