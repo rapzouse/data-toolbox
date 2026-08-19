@@ -23,6 +23,15 @@ from src.cleaning import (
     trim_whitespace,
 )
 from src.loader import FileLoadError, detect_file_type, list_excel_sheets, load_csv, load_excel
+from src.profiling import (
+    build_profile_summary,
+    categorical_value_counts,
+    is_suitable_for_bar_chart,
+    missing_values_summary,
+    numeric_columns,
+    numeric_histogram,
+    text_columns as profiling_text_columns,
+)
 from src.session import apply_transformation, compute_file_key, ensure_session_state, reset_to_original, undo_last
 
 st.set_page_config(
@@ -126,11 +135,73 @@ st.subheader("Columns")
 st.dataframe(column_overview(working_df), use_container_width=True, hide_index=True)
 
 st.subheader("Preview")
-tab_original, tab_cleaned = st.tabs(["Original", "Cleaned"])
+tab_original, tab_cleaned, tab_insights = st.tabs(["Original", "Cleaned", "Data Insights"])
 with tab_original:
     st.dataframe(original_df.head(20), use_container_width=True)
 with tab_cleaned:
     st.dataframe(working_df.head(20), use_container_width=True)
+with tab_insights:
+    st.caption("Insights reflect the current cleaned data.")
+
+    st.markdown("**Missing values by column**")
+    missing_df = missing_values_summary(working_df)
+    if missing_df["missing_count"].sum() == 0:
+        st.success("No missing values in the current data.")
+    else:
+        st.bar_chart(missing_df.set_index("column")["missing_count"])
+
+    st.markdown("**Numeric column histograms**")
+    numeric_cols = numeric_columns(working_df)
+    if not numeric_cols:
+        st.caption("No numeric columns to chart.")
+    else:
+        for column in numeric_cols:
+            hist_df = numeric_histogram(working_df, column)
+            if hist_df.empty:
+                st.caption(f"`{column}`: no values to chart (all missing).")
+                continue
+            st.caption(f"`{column}`")
+            st.bar_chart(hist_df.set_index("bin")["count"])
+
+    st.markdown("**Categorical column charts**")
+    cat_cols = profiling_text_columns(working_df)
+    chartable_cat_cols = [c for c in cat_cols if is_suitable_for_bar_chart(working_df, c)]
+    if not chartable_cat_cols:
+        st.caption("No categorical columns with a small enough number of unique values to chart.")
+    else:
+        for column in chartable_cat_cols:
+            counts_df = categorical_value_counts(working_df, column)
+            st.caption(f"`{column}`")
+            st.bar_chart(counts_df.set_index("value")["count"])
+
+    skipped_cat_cols = [c for c in cat_cols if c not in chartable_cat_cols]
+    if skipped_cat_cols:
+        st.caption(f"Too many unique values to chart usefully: {', '.join(skipped_cat_cols)}.")
+
+    st.markdown("**Per-column statistical summary**")
+    profile_df = build_profile_summary(working_df)
+    st.dataframe(profile_df, use_container_width=True, hide_index=True)
+
+    profile_csv_bytes = profile_df.to_csv(index=False).encode("utf-8")
+    profile_json_bytes = profile_df.to_json(orient="records", indent=2).encode("utf-8")
+
+    profile_col_csv, profile_col_json = st.columns(2)
+    with profile_col_csv:
+        st.download_button(
+            "Download profile as CSV",
+            data=profile_csv_bytes,
+            file_name=f"{Path(uploaded_file.name).stem}_profile.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
+    with profile_col_json:
+        st.download_button(
+            "Download profile as JSON",
+            data=profile_json_bytes,
+            file_name=f"{Path(uploaded_file.name).stem}_profile.json",
+            mime="application/json",
+            use_container_width=True,
+        )
 
 st.divider()
 
